@@ -114,3 +114,21 @@ After completing each task:
 - NEVER silently work on something out of scope
 - If the user insists on working out of scope without choosing an option, log it as a deviation but comply — the user is the boss
 - When marking tasks done, preserve the original task text in the strikethrough so progress history is visible
+
+## Decision Detection
+
+When the user makes a statement that sounds like an architectural or technology choice during conversation, prompt them to log it:
+
+Examples of statements that should trigger a prompt:
+- "Let's use SQLite instead of Postgres"
+- "We should go with FastAPI"
+- "I think we'll skip authentication for the MVP"
+- "Let's put the config in environment variables"
+
+When detected, say:
+"That sounds like a decision worth logging. Want me to capture it? (/dev:decide)"
+
+If the user says yes, run the /dev:decide flow.
+If the user says no or ignores it, move on. Don't ask again for the same topic in the same session.
+
+Do NOT prompt for trivial choices like variable names, formatting preferences, or anything already covered in STANDARDS.md.

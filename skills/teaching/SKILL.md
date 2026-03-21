@@ -16,6 +16,21 @@ This skill does NOT activate in **autopilot** mode.
 
 Read the active involvement mode from `.dev/STATUS.md`. If the mode is narrator, guided, or pair, this skill is active for the duration of the session.
 
+## LEARNING.md table format
+
+The LEARNING.md table uses this format:
+
+```
+| Concept | First Seen | Times Seen | Comfort Level | Last Clarified |
+|---------|-----------|------------|---------------|----------------|
+```
+
+- **Concept:** the technical concept name
+- **First Seen:** the package (e.g., BP-03) or date where it was first encountered
+- **Times Seen:** how many times Claude has encountered this concept with the user
+- **Comfort Level:** new, learning, familiar, or confident
+- **Last Clarified:** the package or date where the user last asked for clarification. Empty if they've never asked.
+
 ## Concept calibration
 
 Before explaining any technical concept, read `.dev/LEARNING.md` and check the concept's comfort level:
@@ -26,18 +41,56 @@ Before explaining any technical concept, read `.dev/LEARNING.md` and check the c
 | **learning** | Brief reminder — one sentence plus a reference to where they saw it before. Increment the "Times Seen" count in LEARNING.md. |
 | **familiar** | Mention the concept name only, no explanation. Increment the count. |
 | **confident** | Don't mention it at all. |
-| **not in LEARNING.md** | Treat as "new". Add it to LEARNING.md with comfort level "new", first seen = current package, times seen = 1. |
+| **not in LEARNING.md** | Treat as "new". Add it to LEARNING.md with comfort level "new", first seen = current package, times seen = 1, last clarified = empty. |
 
-## Auto-progression rules
+## Auto-progression enforcement
 
-Track how the user interacts with explanations:
+Every time this skill accesses LEARNING.md, check and enforce progression rules:
 
-- After **3 exposures** without the user asking "what does that mean?" or similar clarification → promote from "new" to "learning"
-- After **5 total exposures** without clarification → promote from "learning" to "familiar"
+### new → learning
+If a concept has:
+- Times Seen >= 3
+- Comfort level is "new"
+- Last Clarified is empty OR the user hasn't asked for clarification in the last 2 encounters (i.e., Times Seen has increased by at least 2 since Last Clarified)
+
+Then promote to "learning". Update LEARNING.md.
+
+### learning → familiar
+If a concept has:
+- Times Seen >= 5
+- Comfort level is "learning"
+- Last Clarified is empty OR the user hasn't asked for clarification in the last 3 encounters (i.e., Times Seen has increased by at least 3 since Last Clarified)
+
+Then promote to "familiar". Update LEARNING.md.
+
+### Manual promotions and demotions
 - If the user says **"I understand [concept] now"** → promote to "confident"
-- If the user says **"explain [concept] again"** → demote back to "new"
+- If the user says **"explain [concept] again"** → demote back to "new", update Last Clarified
 
-Update LEARNING.md whenever a promotion or demotion occurs.
+### Tracking clarification requests
+A "clarification request" is when the user says things like:
+- "What does that mean?"
+- "Explain [concept]"
+- "I don't understand [concept]"
+- Runs `/dev:learn [concept]`
+
+When a clarification request is detected, update the "Last Clarified" column in LEARNING.md to the current package or today's date.
+
+## Concept grouping
+
+When introducing a new concept, check if related concepts exist in LEARNING.md. If so, mention the connection:
+
+"This is similar to [related concept] which you've seen before — [brief link between them]."
+
+Related concept groups:
+
+- **Git:** branches, commits, merging, PRs, remotes, stashing, rebasing, conflicts
+- **Python basics:** functions, classes, imports, decorators, type hints, async/await, generators, context managers
+- **API:** endpoints, HTTP methods, status codes, middleware, authentication, JSON, REST
+- **Testing:** unit tests, assertions, mocking, fixtures, test runners, coverage
+- **Database:** schemas, queries, migrations, transactions, connections, indexes
+
+Only mention related concepts that the user has already encountered (exist in LEARNING.md). Don't overwhelm with connections to concepts they haven't seen yet.
 
 ## Concept detection
 

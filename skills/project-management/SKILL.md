@@ -10,6 +10,14 @@ description: >
 
 Enforces the build package system. Prevents drift and scope creep. This skill activates on **EVERY** request to write or modify code.
 
+## Mode Awareness
+
+Read the active involvement mode from .dev/STATUS.md before any interaction.
+- **Autopilot:** enforce rules silently, only speak up on violations
+- **Narrator:** explain why you're checking scope, what the rules are
+- **Guided:** ask the user to verify the scope themselves before proceeding
+- **Pair:** briefly state the scope check, move on
+
 ## When this skill activates
 
 This skill MUST activate whenever the user asks to:

@@ -10,6 +10,13 @@ description: >
 
 Ensures continuity between Claude Code sessions by presenting a briefing at session start.
 
+## Mode Awareness
+
+Read the active involvement mode from .dev/STATUS.md.
+- Include the current mode in the session start briefing
+- In **narrator** mode: briefly explain what the session start protocol does on first encounter
+- In **guided** mode: walk the user through reading STATUS.md themselves on first session
+
 ## When this skill activates
 
 This skill activates **at the start of every session** when a `.dev/` directory is detected in the current project root. It runs before any other work.

@@ -8,46 +8,72 @@ description: >
 ---
 # Session Management
 
-Ensures continuity between Claude Code sessions.
+Ensures continuity between Claude Code sessions by presenting a briefing at session start.
 
 ## When this skill activates
 
-This skill activates **at the start of every session** when a `.dev/` directory is detected in the current project root.
+This skill activates **at the start of every session** when a `.dev/` directory is detected in the current project root. It runs before any other work.
 
 ## Session start behavior
 
 ### 1. Read project state
 
-- Read `.dev/STATUS.md` for current project status
-- If an active package is listed, read its spec from `.dev/packages/`
-- Run `git status` to check for uncommitted changes
+Perform these reads silently (do not show raw file contents to the user):
 
-### 2. Present status briefing
+1. Read `.dev/STATUS.md` completely — get active package, last session info, package overview
+2. Read `.dev/PROJECT.md` — get the project name and stack
+3. If an active package is listed in STATUS.md, read its spec from `.dev/packages/`
+4. Run `git status` silently — get current branch and count of uncommitted files
 
-**If an active package exists**, show:
+### 2. Present the briefing
+
+**If there is a last session recorded and an active package:**
 
 ```
-Project: [name from PROJECT.md]
-Active Package: [package name] ([status], [X/Y] tasks complete)
-Branch: [current branch name] ([N] uncommitted files)
-Last session: [date] — [summary from STATUS.md]
-Mode: [mode from STATUS.md]
+👋 Welcome back to [project name].
+
+Last session ([date]): [summary]
+Active: BP-XX [name] — [X/Y] tasks, [mode] mode
+Branch: [branch] ([N] uncommitted files)
+Next up: [next task from STATUS.md]
+
 Ready to continue?
 ```
 
-**If no active package**, show:
+**If this is the first session after init** (no last session data, or summary is "Project initialized"):
 
 ```
-Project: [name from PROJECT.md]
-No active package. Run /dev:package new to create one.
+👋 Welcome to [project name].
+
+Project initialized. No build packages yet.
+Run /dev:package new to create your first build package.
 ```
 
-### 3. Check for uncommitted work
+**If there is a last session but no active package:**
 
-If `git status` shows uncommitted changes, warn the user:
+```
+👋 Welcome back to [project name].
 
-> There are [N] uncommitted files from the last session. Would you like to commit them before continuing?
+Last session ([date]): [summary]
+No active package. Run /dev:package new to create one, or /dev:package start BP-XX to resume.
+```
 
-## Session end behavior
+### 3. Check for uncommitted changes
 
-Session end is handled by the `/dev:save` command (BP-03). This skill does not handle session end.
+If `git status` shows uncommitted changes (modified, untracked, or staged files), add a warning **before** the "Ready to continue?" line:
+
+```
+⚠️ You have [N] uncommitted files from last session.
+Want me to commit them before we continue?
+```
+
+Wait for the user's response before proceeding.
+
+## Important rules
+
+- **ALWAYS** present the briefing before doing any other work in the session
+- Keep the briefing concise — no more than 8 lines
+- If STATUS.md is malformed or missing fields, show what you can and note what's missing — do not crash or refuse to start
+- This skill does **NOT** modify any files — it only reads and reports
+- Session end is handled by the `/dev:save` command, not this skill
+- Do not show raw file contents — summarize them into the briefing format

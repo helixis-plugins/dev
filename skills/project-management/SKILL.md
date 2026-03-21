@@ -6,46 +6,103 @@ description: >
   Checks that a build package is active and that the requested work is within scope.
   Use this skill on every code-writing task without exception.
 ---
-# Project Management
+# Project Management — Drift Prevention Engine
 
-Enforces the build package system. Prevents drift and scope creep.
+Enforces the build package system. Prevents drift and scope creep. This skill activates on **EVERY** request to write or modify code.
 
 ## When this skill activates
 
-This skill activates at the start of **every interaction** where the user asks to write code, create files, or modify files. It runs before any code is written.
+This skill MUST activate whenever the user asks to:
+- Write code
+- Create files
+- Modify files
+- Delete files
+- Refactor code
+- Add dependencies
 
-## Behavior
+It runs BEFORE any code is written, EVERY time. No exceptions.
 
-### 1. Check for .dev/ directory
+## Core behavior
 
-Look for a `.dev/` directory in the current project root.
+### 1. Check .dev/ exists
 
-**If `.dev/` does NOT exist**, stop and tell the user:
+If `.dev/` does not exist, stop and say:
 
-> This project hasn't been initialized yet. Run /dev:init to set up project management.
+> No project initialized. Run /dev:init.
 
-Do NOT write any code. Wait for the user to initialize.
+Do NOT write any code.
 
-### 2. Check for active build package
+### 2. Check active package
 
-Read `.dev/STATUS.md` and check the `Active Package` section.
+Read `.dev/STATUS.md` and check the Active Package section.
 
-**If no package is active** (Package is "None"), stop and tell the user:
+If no package is active (Package is "None"), stop and say:
 
-> No build package is active. Run /dev:package new to create one, or /dev:package start BP-XX to resume an existing one.
+> No build package is active. Run /dev:package start BP-XX to begin, or /dev:package new to create one. I won't write code without an active package.
 
-Do NOT write any code. Wait for the user to start a package.
+Do NOT write any code.
 
-### 3. Verify scope
+### 3. Check scope
 
-If a package is active, read its spec from `.dev/packages/` and check whether the user's requested work falls within the package's deliverables and tasks.
+Read the active package spec from `.dev/packages/`. Compare what the user is asking for against the **Deliverables** and **Tasks** lists.
 
-**If the work is within scope**, proceed normally.
+**In scope** — the requested work matches a deliverable or task in the package:
+- Proceed with the work normally
+- After completing a task, mark it as done (see "Track progress" below)
 
-**If the work is out of scope**, flag it to the user and offer three options:
+**Out of scope** — the requested work is not part of the current package:
 
-1. Add this task to the current package
-2. Create a new package for this work
-3. Skip — do it without tracking (not recommended)
+Flag it clearly:
 
-Wait for the user to choose before proceeding.
+```
+⚠️ That's not part of the current package (BP-XX: [name]).
+
+Current scope:
+- [deliverable 1]
+- [deliverable 2]
+
+Options:
+(a) Add this to the current package
+(b) Create a new package for it
+(c) Skip it for now
+
+Which would you prefer?
+```
+
+Wait for the user to choose:
+- **(a)** Add the deliverable and a new task to the current package spec. Update the task count in the Status section.
+- **(b)** Run the `/dev:package new` flow to create a new package for this work.
+- **(c)** Acknowledge and continue with current package work. Do not do the out-of-scope work.
+
+**Ambiguous** — not clear whether the request is in scope:
+
+Ask: "I'm not sure if [request] falls under [current package]. Can you clarify how this relates to [package goal]?"
+
+Wait for clarification before proceeding.
+
+### 4. Track progress
+
+After completing each task:
+
+1. **Mark the task as done** in the package spec's Tasks list. Change the task line from:
+   ```
+   1. [Task description]
+   ```
+   to:
+   ```
+   1. ~~[Task description]~~ ✅
+   ```
+
+2. **Update the Progress count** in the package spec's Status section (e.g., "2/7 tasks" → "3/7 tasks").
+
+3. **Update STATUS.md** — update the Progress field in the Active Package section to match.
+
+4. **Commit** with message: `[BP-XX] Complete task [N] — [brief description]`
+
+## Important rules
+
+- This skill MUST activate on EVERY code-writing request, not just when explicitly invoked
+- NEVER skip the scope check — even if the request seems obviously fine
+- NEVER silently work on something out of scope
+- If the user insists on working out of scope without choosing an option, log it as a deviation but comply — the user is the boss
+- When marking tasks done, preserve the original task text in the strikethrough so progress history is visible

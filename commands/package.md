@@ -146,16 +146,41 @@ Start working on a specific package.
 
 ## Subcommand: done
 
-Complete the active package.
+Complete the active package. Runs quality gates first.
+
+Read `$ARGUMENTS` for optional flags. If `--force` is present, this is a force override (see step 3b).
 
 1. **Check for active package.** Read STATUS.md. If no active package: "No active package." Stop.
 
 2. **Read the package spec.** Find and read the active package file from `.dev/packages/`.
 
-3. **Check deliverables.** For every file listed in the Deliverables section, verify it exists on the filesystem.
-   - If any deliverable is missing, list them: "These deliverables are missing: [list]. Complete them before marking done, or remove them from the spec if they're no longer needed." Stop.
+3. **Run quality gates.** Execute the full `/dev:review` quality gate sequence (5 gates: deliverables, lint, tests, TODOs, acceptance criteria).
 
-4. **Complete the package.** If all deliverables exist:
+   **3a. If all gates pass:** proceed to step 4.
+
+   **3b. If any gate fails:**
+   - Show the full quality gate results
+   - Say: "Quality gates did not pass. Fix the issues and run /dev:review again."
+   - Offer: "Or run /dev:package done --force to override. The override will be logged in DECISIONS.md."
+   - Stop here (unless --force flag is present).
+
+   **3c. If --force flag is present:**
+   - Ask the user: "Why are you overriding the quality gates?" Wait for their rationale.
+   - Determine the next decision number by reading `.dev/DECISIONS.md`
+   - Log a decision in `.dev/DECISIONS.md`:
+     ```
+     ## D-XXX: Quality gate override for BP-XX
+     - **Date:** [today]
+     - **Package:** BP-XX
+     - **Context:** Quality gates did not fully pass when marking package done
+     - **Decision:** Override accepted by user
+     - **Rationale:** [user's rationale]
+     - **Alternatives:** Fix the failing gates
+     - **Revisit when:** N/A
+     ```
+   - Proceed to step 4.
+
+4. **Complete the package.**
    - Mark all remaining unchecked items in the Deliverables list as checked: `- [x]`
    - Update the package file's Status section:
      - State: `done`
@@ -171,5 +196,3 @@ Complete the active package.
      - Tell the user: "BP-XX complete. PR created: [URL]. Review and merge when ready."
    - If `gh` is NOT available:
      - Tell the user: "BP-XX complete. Branch bp/XX-short-name is ready to merge. Push and create a PR: `git push -u origin bp/XX-short-name` then visit: https://github.com/[remote]/compare/bp/XX-short-name"
-
-Note: Full quality gates (lint, tests, code review) will be added in BP-07. For now, only deliverable existence is checked.

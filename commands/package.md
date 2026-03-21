@@ -139,6 +139,7 @@ Start working on a specific package.
    - Update `.dev/STATUS.md`:
      - Set Active Package fields: Package name, Branch, Status (in_progress), Progress, Mode
      - Update the package overview table
+   - **GitHub issue (optional):** Silently check if `gh` CLI is available (`which gh`). If available, create a GitHub issue: `gh issue create --title "BP-XX: [package name]" --body "[goal from package spec]"`. Store the issue number in the package spec Status section by adding: `- **Issue:** #[number]`. If `gh` is not available, skip this step silently.
    - Confirm: "Started BP-XX: [name]. Branch: bp/XX-short-name. Mode: [mode]. First task: [task 1 description]"
 
 ---
@@ -164,6 +165,11 @@ Complete the active package.
      - Clear the Active Package section (set Package to "None", Branch to "main", Status to "initialized", Progress to "—", Mode to "—")
      - Update the package overview table to show this package as "done"
    - Stage all changes and commit: `[BP-XX] Package complete — [name]`
-   - Tell the user: "BP-XX complete. Branch bp/XX-short-name is ready to merge. Run: git checkout main && git merge bp/XX-short-name && git push"
+   - **Pull request (optional):** Silently check if `gh` CLI is available (`which gh`). If available:
+     - Push the branch: `git push -u origin bp/XX-short-name`
+     - Create a PR: `gh pr create --title "[BP-XX] [package name]" --body "[auto-generated from package spec: Goal, Deliverables checklist, Acceptance Criteria. Include 'Closes #[issue number]' if an issue was created during start]"`
+     - Tell the user: "BP-XX complete. PR created: [URL]. Review and merge when ready."
+   - If `gh` is NOT available:
+     - Tell the user: "BP-XX complete. Branch bp/XX-short-name is ready to merge. Push and create a PR: `git push -u origin bp/XX-short-name` then visit: https://github.com/[remote]/compare/bp/XX-short-name"
 
 Note: Full quality gates (lint, tests, code review) will be added in BP-07. For now, only deliverable existence is checked.

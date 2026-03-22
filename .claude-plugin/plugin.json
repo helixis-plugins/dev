@@ -1,5 +1,8 @@
 {
-  "name": "software-developer",
-  "version": "0.1.0",
-  "description": "Structured software development partner. Maintains project context, enforces build packages, manages Git workflow, and teaches you as you build."
+  "name": "dev",
+  "version": "0.2.0",
+  "description": "Structured software development partner. Maintains project context, enforces build packages, manages Git workflow, and teaches you as you build.",
+  "author": {
+    "name": "Helixis"
+  }
 }

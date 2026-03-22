@@ -51,4 +51,12 @@ Skills activate automatically based on context — no manual invocation needed.
 
 ## Status
 
-This is **v0.1.0** — the plugin skeleton. All commands and skills are defined but return placeholder responses only. Real functionality is being built incrementally across build packages BP-02 through BP-10.
+This is **v0.2.0** — fully functional. All commands, skills, and agents are implemented. The plugin is in active daily use.
+
+### Recent Changes
+- Renamed namespace from `software-developer` to `dev` — all commands now use `/dev:` prefix
+- Added package completion enforcement — quality gates run automatically when all tasks are done
+- Added merge verification — can't start next package until PR is merged
+- Added inbox awareness on session start
+- Added import path for pre-existing specs and packages
+- Implemented code-standards skill (was a stub)

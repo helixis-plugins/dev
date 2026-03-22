@@ -107,6 +107,34 @@ After completing each task:
 
 4. **Commit** with message: `[BP-XX] Complete task [N] — [brief description]`
 
+### 5. Package completion enforcement
+
+After marking a task as done (step 4), immediately check if ALL tasks in the package are now complete (all tasks have ~~strikethrough~~ ✅).
+
+**If NOT all tasks are done:** continue working normally. No special action.
+
+**If ALL tasks are done:**
+
+1. Do NOT announce "package complete" or "done" or "merged"
+2. Do NOT start working on any other package
+3. Say:
+
+> All tasks in BP-XX are done. Running quality gates.
+
+4. Automatically execute the `/dev:review` quality gate sequence (all 5 gates)
+5. Present the quality gate results to the user
+6. If gates pass: "Quality gates passed. Ready to complete this package and create a PR?"
+7. Wait for user approval
+8. Only after user says yes: run `/dev:package done`
+9. After `/dev:package done` creates the PR: "PR created: [link]. Review and merge when ready. I'll wait for the merge before starting the next package."
+10. Do NOT offer to start the next package until the PR is merged (see Fix 2)
+
+**NEVER:**
+- Say "package complete" or "merged to main" without running this flow
+- Merge a PR without user approval
+- Skip from finishing the last task to starting the next package
+- Mark a package as done without the full `/dev:package done` flow
+
 ## Important rules
 
 - This skill MUST activate on EVERY code-writing request, not just when explicitly invoked

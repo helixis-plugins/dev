@@ -113,6 +113,8 @@ Build Packages:
 |---|---------|--------|----------|--------|
 | BP-01 | [Name] | [state] | [X/Y] | [branch or —] |
 | BP-02 | [Name] | [state] | [X/Y] | [branch or —] |
+
+Valid states: `not_started`, `in_progress`, `review`, `done`
 ```
 
 If no packages exist: "No packages yet. Run /dev:package new to create one."
@@ -129,9 +131,15 @@ Start working on a specific package.
 
 3. **Check for active package.** Read STATUS.md. If another package is currently active: "BP-YY is currently active. Finish or pause it first. Run /dev:package done to complete it, or manually update STATUS.md to pause it."
 
-4. **Confirm with the user.** Say: "Ready to start BP-XX: [name]? This will create a branch and set it as active." Wait for confirmation. If the user says no or wants to change something, stop.
+4. **Check previous package is merged.** Read the Package Overview table in STATUS.md. Find the most recently completed package (State: done). If it has a Branch field that is NOT "merged" and NOT "—":
+   - Silently check if the branch still exists: `git branch --list [branch-name]`
+   - If the branch still exists (not yet merged): "The PR for BP-YY ([branch name]) hasn't been merged yet. Merge it first, then come back. Run: `git checkout main && git pull && git branch -d [branch-name]`"
+   - Stop here — do not allow starting the next package.
+   - If the branch does NOT exist (already merged/deleted): proceed normally. Update the package's Branch field to "merged" in its spec and in STATUS.md.
 
-5. **Start the package.** If confirmed:
+5. **Confirm with the user.** Say: "Ready to start BP-XX: [name]? This will create a branch and set it as active." Wait for confirmation. If the user says no or wants to change something, stop.
+
+6. **Start the package.** If confirmed:
    - Derive the branch name from the package filename: `bp/XX-short-name`
    - Run: `git checkout -b bp/XX-short-name`
    - Update the package file's Status section:
@@ -185,9 +193,10 @@ Read `$ARGUMENTS` for optional flags. If `--force` is present, this is a force o
 4. **Complete the package.**
    - Mark all remaining unchecked items in the Deliverables list as checked: `- [x]`
    - Update the package file's Status section:
-     - State: `done`
+     - State: `review`
      - Progress: `[N]/[N] tasks`
      - Completed: today's date
+   - **After PR is created:** set State to `review` (not `done`). The package transitions to `done` only when the branch is merged. The merge verification in `/dev:package start` handles this automatically — when the next package is started and the branch no longer exists, the previous package is updated to `done` with Branch set to "merged".
    - Update `.dev/STATUS.md`:
      - Clear the Active Package section (set Package to "None", Branch to "main", Status to "initialized", Progress to "—", Mode to "—")
      - Update the package overview table to show this package as "done"

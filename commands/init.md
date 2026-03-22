@@ -15,6 +15,36 @@ If it exists, warn the user:
 
 If the user says no, stop. If yes, continue and overwrite.
 
+## Step 1b: Check for pre-existing plan
+
+If `.dev/` exists AND `.dev/PROJECT.md` contains real content (not just the empty template — check if the "## Description" section has text beyond placeholder brackets):
+
+1. Read `.dev/PROJECT.md` and present a summary:
+   > I found an existing project plan:
+   > Project: [name from PROJECT.md]
+   > Stack: [tech stack from PROJECT.md]
+   > [brief description]
+   >
+   > Use this plan? (yes / no — start fresh)
+
+2. If yes:
+   - Skip the interview (Step 2)
+   - Skip creating .dev/ structure (Step 3) — it already exists
+   - Skip populating PROJECT.md (Step 4) — already has content
+   - Skip populating STATUS.md (Step 5) IF it already has content
+   - Skip populating DECISIONS.md (Step 6) IF it already has content
+   - Proceed to Step 7 (STANDARDS.md) — regenerate if missing or empty
+   - Proceed to Step 8 (LEARNING.md) — create if missing
+   - Proceed to Step 9 (CLAUDE.md) — create/update if missing
+   - Proceed to Step 10 (git init + commit)
+
+3. If `.dev/packages/` contains BP-*.md files:
+   - Count them and report: "Found [N] pre-existing build packages."
+   - Update STATUS.md Package Overview table from the package files
+   - Do NOT overwrite or recreate them
+
+4. If no: proceed with full interview as normal (existing .dev/ will be overwritten per Step 1 warning).
+
 ## Step 2: Interview the user
 
 Ask these questions **one at a time** — wait for the answer before asking the next:

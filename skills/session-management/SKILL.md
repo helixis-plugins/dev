@@ -65,7 +65,24 @@ Last session ([date]): [summary]
 No active package. Run /dev:package new to create one, or /dev:package start BP-XX to resume.
 ```
 
-### 3. Check for uncommitted changes
+### 3. Check agent inbox
+
+Read the `CLAUDE.md` at the agent's root (loaded via `--add-dir`) to determine the agent's home directory. Check if an `inbox/` directory exists at that location.
+
+If `inbox/` exists and contains files (excluding `processed/` subdirectory):
+- Count the files
+- Add to the briefing:
+
+```
+📬 You have [N] new file(s) in your inbox.
+Want me to read them?
+```
+
+If `inbox/` is empty or doesn't exist: skip this step silently.
+
+Note: The inbox path comes from the agent's folder structure, not from the project directory. The agent's CLAUDE.md (loaded via --add-dir) should reference the inbox location.
+
+### 4. Check for uncommitted changes
 
 If `git status` shows uncommitted changes (modified, untracked, or staged files), add a warning **before** the "Ready to continue?" line:
 

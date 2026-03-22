@@ -3,6 +3,11 @@
   "version": "0.2.0",
   "description": "Structured software development partner. Maintains project context, enforces build packages, manages Git workflow, and teaches you as you build.",
   "author": {
-    "name": "Helixis"
-  }
+    "name": "Helixis",
+    "url": "https://github.com/helixis-plugins"
+  },
+  "homepage": "https://github.com/helixis-plugins/dev",
+  "repository": "https://github.com/helixis-plugins/dev",
+  "license": "MIT",
+  "keywords": ["development", "build-packages", "git-workflow", "project-management", "quality-gates"]
 }

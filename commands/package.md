@@ -129,7 +129,9 @@ Start working on a specific package.
 
 3. **Check for active package.** Read STATUS.md. If another package is currently active: "BP-YY is currently active. Finish or pause it first. Run /dev:package done to complete it, or manually update STATUS.md to pause it."
 
-4. **Start the package.** If all checks pass:
+4. **Confirm with the user.** Say: "Ready to start BP-XX: [name]? This will create a branch and set it as active." Wait for confirmation. If the user says no or wants to change something, stop.
+
+5. **Start the package.** If confirmed:
    - Derive the branch name from the package filename: `bp/XX-short-name`
    - Run: `git checkout -b bp/XX-short-name`
    - Update the package file's Status section:

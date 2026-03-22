@@ -2,7 +2,7 @@
 name: project-management
 description: >
   Enforces structured build packages and prevents scope drift.
-  Activates whenever the user asks to write code, create files, or make changes.
+  Activates whenever code is written, files are created, or changes are made — whether by the user or by the agent autonomously.
   Checks that a build package is active and that the requested work is within scope.
   Use this skill on every code-writing task without exception.
 ---
